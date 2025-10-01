@@ -1,0 +1,100 @@
+version: "3.8"
+
+services:
+  # --- Microservices ---
+  api-gateway:
+    build: 
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - JAEGER_URL=jaeger:4318
+      - ORDER_SERVICE_URL=http://order-service:8082
+      - AUTH_SERVICE_URL=http://auth-service:8081
+      - PAYMENT_SERVICE_URL=http://payment-service:8083
+    depends_on:
+      - auth-service
+      - order-service
+      - payment-service
+
+  auth-service:
+    build: 
+      context: .
+      dockerfile: auth-service/Dockerfile
+    ports:
+      - "8081:8081"
+    environment:
+      - JAEGER_URL=jaeger:4318
+
+  order-service:
+    build: 
+      context: .
+      dockerfile: order-service/Dockerfile
+    ports:
+      - "8082:8082"
+    environment:
+      - JAEGER_URL=jaeger:4318
+
+  payment-service:
+    build: 
+      context: .
+      dockerfile: payment-service/Dockerfile
+    ports:
+      - "8083:8083"
+    environment:
+      - JAEGER_URL=jaeger:4318
+
+  # --- Jaeger for Tracing ---
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    ports:
+      - "16686:16686"  # UI
+      - "14268:14268"  # Collector endpoint (HTTP)
+      - "14318:14318"  # OTLP HTTP endpoint
+      - "4317:4317"    # OTLP gRPC endpoint
+      - "4318:4318"    # OTLP HTTP endpoint (alternative)
+
+  # --- Prometheus for Metrics ---
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    restart: always
+
+  # --- Loki for Logs ---
+  loki:
+    image: grafana/loki:3.5.5
+    ports:
+      - "3100:3100"
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ./loki/local-config.yaml:/etc/loki/local-config.yaml
+    restart: always
+
+  # --- Promtail to ship logs to Loki ---
+  promtail:
+    image: grafana/promtail:3.5.2
+    volumes:
+      - ./logs:/var/log
+      - ./promtail/config.yml:/etc/promtail/config.yml
+    command: -config.file=/etc/promtail/config.yml
+    restart: always
+
+  # --- Grafana for dashboards ---
+  grafana:
+    image: grafana/grafana:12.1.0
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+      - loki
+      - jaeger
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    restart: always
+

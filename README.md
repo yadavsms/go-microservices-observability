@@ -340,9 +340,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 📞 Support
 
 For questions and support:
-- 📧 Email: your.email@example.com
-- 🐛 Issues: [GitHub Issues](https://github.com/yourusername/go-microservices-observability/issues)
-- 💬 Discussions: [GitHub Discussions](https://github.com/yourusername/go-microservices-observability/discussions)
+- 📧 Email: yadavsms@gmail.com
+- 🐛 Issues: [GitHub Issues](https://github.com/yadavsms/go-microservices-observability/issues)
+- 💬 Discussions: [GitHub Discussions](https://github.com/yadavsms/go-microservices-observability/discussions)
 
 ---
 
